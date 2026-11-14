@@ -39,6 +39,11 @@ class Business(Base):
     regular_backups = Column(Boolean, default=False)
     antivirus_installed = Column(Boolean, default=False)
     onboarding_completed = Column(Boolean, default=False)
+
+    # Subscription & Plan
+    subscription_plan = Column(String(50), default="FREE")  # FREE, PRO, BUSINESS
+    subscription_status = Column(String(50), default="ACTIVE")  # ACTIVE, CANCELLED, EXPIRED
+    subscription_expires_at = Column(DateTime(timezone=True), nullable=True)
     
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), default=utc_now)
@@ -52,6 +57,7 @@ class Business(Base):
     monitoring_targets = relationship("MonitoringTarget", back_populates="business", cascade="all, delete-orphan")
     monitoring_alerts = relationship("MonitoringAlert", back_populates="business", cascade="all, delete-orphan")
     audit_logs = relationship("AuditLog", back_populates="business", cascade="all, delete-orphan")
+    subscriptions = relationship("SubscriptionPayment", back_populates="business", cascade="all, delete-orphan")
 
 class Website(Base):
     __tablename__ = "websites"
@@ -223,3 +229,27 @@ class AuditLog(Base):
     created_at = Column(DateTime(timezone=True), default=utc_now)
 
     business = relationship("Business", back_populates="audit_logs")
+
+class SubscriptionPayment(Base):
+    __tablename__ = "subscription_payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    business_id = Column(Integer, ForeignKey("businesses.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan_name = Column(String(50), nullable=False)  # "FREE", "PRO", "BUSINESS"
+    billing_cycle = Column(String(20), default="monthly")  # "monthly"
+    amount = Column(Float, nullable=False)  # 0.0, 499.0, 999.0
+    currency = Column(String(10), default="INR")
+    razorpay_order_id = Column(String(100), nullable=True, index=True)
+    razorpay_payment_id = Column(String(100), nullable=True, index=True)
+    razorpay_signature = Column(String(255), nullable=True)
+    status = Column(String(50), default="PENDING")  # "PENDING", "SUCCESS", "FAILED", "CANCELLED"
+    error_reason = Column(Text, nullable=True)
+    started_at = Column(DateTime(timezone=True), default=utc_now)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    business = relationship("Business", back_populates="subscriptions")
+    user = relationship("User")
+

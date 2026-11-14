@@ -241,6 +241,71 @@ class AIChatResponse(BaseModel):
     configured: bool
     status_message: Optional[str] = None
 
+class AIStatusResponse(BaseModel):
+    status: str  # "checking", "connected", "unavailable"
+    provider: str
+    model: str
+    configured: bool
+    message: str
+
+# Payment & Subscription Schemas
+class PricingPlanOut(BaseModel):
+    id: str  # FREE, PRO, BUSINESS
+    name: str
+    price: float
+    currency: str = "INR"
+    billing_cycle: str = "month"
+    badge: Optional[str] = None
+    features: List[str]
+    is_active_for_business: bool = False
+
+class PaymentConfigResponse(BaseModel):
+    key_id: str
+    currency: str = "INR"
+    is_test_mode: bool = True
+    plans: List[PricingPlanOut]
+
+class CreateOrderRequest(BaseModel):
+    plan_name: str
+
+class CreateOrderResponse(BaseModel):
+    order_id: str
+    amount: int  # in paise for Razorpay
+    amount_inr: float
+    currency: str = "INR"
+    plan_name: str
+    key_id: str
+    business_name: str
+    user_email: str
+
+class VerifyPaymentRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+    plan_name: str
+
+class VerifyPaymentResponse(BaseModel):
+    success: bool
+    message: str
+    plan_name: str
+    status: str
+    payment_id: str
+    subscription_expires_at: Optional[datetime] = None
+
+class PaymentFailureRequest(BaseModel):
+    razorpay_order_id: Optional[str] = None
+    error_code: Optional[str] = None
+    error_description: Optional[str] = None
+
+class SubscriptionStatusResponse(BaseModel):
+    current_plan: str
+    status: str
+    expires_at: Optional[datetime] = None
+    latest_payment_id: Optional[str] = None
+    latest_payment_amount: Optional[float] = None
+    latest_payment_date: Optional[datetime] = None
+    available_plans: List[PricingPlanOut] = []
+
 # Dashboard Overview
 class DashboardOverviewOut(BaseModel):
     overall_score: int

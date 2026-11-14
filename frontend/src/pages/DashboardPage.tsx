@@ -19,6 +19,7 @@ import { DashboardLayout } from '../components/DashboardLayout';
 import { ScoreGauge } from '../components/ScoreGauge';
 import { MetricCard, LoadingSpinner, EmptyState } from '../components/CommonComponents';
 import { SeverityBadge, StatusBadge, NistBadge } from '../components/Badges';
+import { SubscriptionCard } from '../components/SubscriptionCard';
 import { api } from '../services/api';
 import { DashboardOverview } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -182,68 +183,74 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Actions Panel */}
-          <div className="bg-navy-900/70 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-slate-100 mb-1">Quick Actions</h3>
-              <p className="text-xs text-slate-400 mb-4">Fast shortcuts to core cybersecurity modules</p>
+          {/* Right-Hand Column: Subscription Card & Quick Actions */}
+          <div className="space-y-6 flex flex-col">
+            {/* Modern Compact Subscription & Payment Gateway Card */}
+            <SubscriptionCard />
 
-              <div className="space-y-2.5">
-                <button
-                  onClick={() => navigate('/scanner')}
-                  className="w-full p-3 rounded-lg bg-navy-800/80 border border-slate-700/70 hover:border-cyan-500/50 flex items-center justify-between text-left transition-all group"
-                >
-                  <div className="flex items-center gap-3">
-                    <Radar className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
-                    <div>
-                      <div className="text-xs font-semibold text-slate-200">Launch Website Scan</div>
-                      <div className="text-[10px] text-slate-400">Evaluate TLS, headers, DNS & SPF</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors" />
-                </button>
+            {/* Quick Actions Panel */}
+            <div className="bg-navy-900/70 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-100 mb-1">Quick Actions</h3>
+                <p className="text-xs text-slate-400 mb-4">Fast shortcuts to core cybersecurity modules</p>
 
-                <button
-                  onClick={() => navigate('/assessments')}
-                  className="w-full p-3 rounded-lg bg-navy-800/80 border border-slate-700/70 hover:border-emerald-500/50 flex items-center justify-between text-left transition-all group"
-                >
-                  <div className="flex items-center gap-3">
-                    <FileCheck2 className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
-                    <div>
-                      <div className="text-xs font-semibold text-slate-200">Policy Assessment</div>
-                      <div className="text-[10px] text-slate-400">MFA, backups & employee training</div>
+                <div className="space-y-2.5">
+                  <button
+                    onClick={() => navigate('/scanner')}
+                    className="w-full p-3 rounded-lg bg-navy-800/80 border border-slate-700/70 hover:border-cyan-500/50 flex items-center justify-between text-left transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Radar className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <div className="text-xs font-semibold text-slate-200">Launch Website Scan</div>
+                        <div className="text-[10px] text-slate-400">Evaluate TLS, headers, DNS & SPF</div>
+                      </div>
                     </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-400 transition-colors" />
-                </button>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors" />
+                  </button>
 
-                <button
-                  onClick={() => navigate('/assistant')}
-                  className="w-full p-3 rounded-lg bg-navy-800/80 border border-slate-700/70 hover:border-sky-500/50 flex items-center justify-between text-left transition-all group"
-                >
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
-                    <div>
-                      <div className="text-xs font-semibold text-slate-200">Ask AI Cybersecurity Advisor</div>
-                      <div className="text-[10px] text-slate-400">Contextual remediation & policy drafts</div>
+                  <button
+                    onClick={() => navigate('/assessments')}
+                    className="w-full p-3 rounded-lg bg-navy-800/80 border border-slate-700/70 hover:border-emerald-500/50 flex items-center justify-between text-left transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <FileCheck2 className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <div className="text-xs font-semibold text-slate-200">Policy Assessment</div>
+                        <div className="text-[10px] text-slate-400">MFA, backups & employee training</div>
+                      </div>
                     </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-400 transition-colors" />
-                </button>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-400 transition-colors" />
+                  </button>
 
-                <button
-                  onClick={() => navigate('/incidents')}
-                  className="w-full p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 hover:border-rose-500/60 flex items-center justify-between text-left transition-all group"
-                >
-                  <div className="flex items-center gap-3">
-                    <Flame className="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform" />
-                    <div>
-                      <div className="text-xs font-semibold text-rose-200">Emergency Incident Playbooks</div>
-                      <div className="text-[10px] text-rose-300/70">Compromised email, ransomware, wire fraud</div>
+                  <button
+                    onClick={() => navigate('/assistant')}
+                    className="w-full p-3 rounded-lg bg-navy-800/80 border border-slate-700/70 hover:border-sky-500/50 flex items-center justify-between text-left transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Sparkles className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <div className="text-xs font-semibold text-slate-200">Ask AI Cybersecurity Advisor</div>
+                        <div className="text-[10px] text-slate-400">Contextual remediation & policy drafts</div>
+                      </div>
                     </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-rose-400" />
-                </button>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-400 transition-colors" />
+                  </button>
+
+                  <button
+                    onClick={() => navigate('/incidents')}
+                    className="w-full p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 hover:border-rose-500/60 flex items-center justify-between text-left transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Flame className="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <div className="text-xs font-semibold text-rose-200">Emergency Incident Playbooks</div>
+                        <div className="text-[10px] text-rose-300/70">Compromised email, ransomware, wire fraud</div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-rose-400" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

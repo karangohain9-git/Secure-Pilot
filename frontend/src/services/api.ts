@@ -60,6 +60,13 @@ export const api = {
   getAssessmentSummary: () => request<any>('/assessment/summary'),
 
   // AI Assistant
+  getAssistantStatus: () => request<{
+    status: 'checking' | 'connected' | 'unavailable';
+    provider: string;
+    model: string;
+    configured: boolean;
+    message: string;
+  }>('/assistant/status'),
   chatAssistant: (message: string, conversationId?: number, contextData?: any) =>
     request<any>('/assistant/chat', {
       method: 'POST',
@@ -91,6 +98,34 @@ export const api = {
 
   // Dashboard
   getDashboardOverview: () => request<any>('/dashboard/overview'),
+
+  // Payments & Subscriptions
+  getPaymentConfig: () => request<any>('/payments/config'),
+  getSubscription: () => request<any>('/payments/subscription'),
+  createPaymentOrder: (plan_name: string) =>
+    request<any>('/payments/create-order', {
+      method: 'POST',
+      body: JSON.stringify({ plan_name }),
+    }),
+  verifyPayment: (data: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+    plan_name: string;
+  }) =>
+    request<any>('/payments/verify', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  recordPaymentFailure: (data: {
+    razorpay_order_id?: string;
+    error_code?: string;
+    error_description?: string;
+  }) =>
+    request<any>('/payments/failed', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
 
   // PDF Report
   getPdfDownloadUrl: (scanId?: number) => `${API_BASE_URL}/reports/download-pdf${scanId ? `?scan_id=${scanId}` : ''}`,

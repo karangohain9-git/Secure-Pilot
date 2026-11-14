@@ -15,12 +15,31 @@ from app.api import (
     reports,
     nist,
     dashboard,
+    payments,
 )
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Ensure database schema is created on startup
     Base.metadata.create_all(bind=engine)
+    
+    # Safe column migration for SQLite if existing table lacks subscription columns
+    try:
+        from sqlalchemy import inspect, text
+        inspector = inspect(engine)
+        if "businesses" in inspector.get_table_names():
+            columns = [c["name"] for c in inspector.get_columns("businesses")]
+            with engine.connect() as conn:
+                if "subscription_plan" not in columns:
+                    conn.execute(text("ALTER TABLE businesses ADD COLUMN subscription_plan VARCHAR(50) DEFAULT 'FREE'"))
+                if "subscription_status" not in columns:
+                    conn.execute(text("ALTER TABLE businesses ADD COLUMN subscription_status VARCHAR(50) DEFAULT 'ACTIVE'"))
+                if "subscription_expires_at" not in columns:
+                    conn.execute(text("ALTER TABLE businesses ADD COLUMN subscription_expires_at DATETIME"))
+                conn.commit()
+    except Exception as e:
+        print("Schema migration check notice:", e)
+
     yield
 
 app = FastAPI(
@@ -52,6 +71,7 @@ app.include_router(monitoring.router, prefix=prefix)
 app.include_router(reports.router, prefix=prefix)
 app.include_router(nist.router, prefix=prefix)
 app.include_router(dashboard.router, prefix=prefix)
+app.include_router(payments.router, prefix=prefix)
 
 @app.get("/")
 def root():

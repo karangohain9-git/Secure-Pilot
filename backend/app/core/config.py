@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     # External Security Integrations (Configurable)
     SAFE_BROWSING_API_KEY: str = ""
     VIRUSTOTAL_API_KEY: str = ""
+
+    # Razorpay Payment Gateway (Test Mode / Configurable)
+    RAZORPAY_KEY_ID: str = "rzp_test_SecurePilot2026"
+    RAZORPAY_KEY_SECRET: str = "secure_pilot_rzp_secret_key_demo"
     
     # Scanner Limits & SSRF Protections
     SCANNER_TIMEOUT_SECONDS: int = 10
